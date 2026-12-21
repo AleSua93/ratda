@@ -1,0 +1,3 @@
+# The piece is defined as data, not code
+
+The tracks, their stems, the weather range that selects each stem, and the visual states with their own ranges all live in one data file. They aren't written into API routes and animation components. This makes adding a stem or a visual a data change, so tests can check that the ranges cover every value. A future city picker could then swap in ranges for another city. Stem ranges and visual ranges are deliberately separate, and each keeps its current breakpoints and boundary rules. Some of these look odd, such as the narrow 4.47–5.14 m/s wind window, but they are the artistic calibration and not bugs to "fix".
