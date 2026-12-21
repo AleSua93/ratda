@@ -2,7 +2,7 @@ import Image from "next/image";
 import humedad_f2_v2 from "../../../public/assets/humedad/humedad_f2_v2.png";
 import humedad_f2_v3 from "../../../public/assets/humedad/humedad_f2_v3.png";
 import humedad_f2_v4 from "../../../public/assets/humedad/humedad_f2_v4.png";
-import { ApiWeatherData, ApiWeatherResult } from "../../../pages/api/weather";
+import { ApiWeatherData } from "../../../pages/api/weather";
 
 const humidityStainImages = [
   { range: { min: -Infinity, max: 50 }, image: null },
@@ -29,7 +29,7 @@ export default function Humedad({
         <Image
           src={stainImage}
           alt={stainImage.src}
-          className="absolute z-[2] max-h-full top-[-8%] left-[2%]"
+          className="absolute z-2 max-h-full top-[-8%] left-[2%]"
           style={{
             filter:
               "drop-shadow(2px 0 0 gray) drop-shadow(0 2px 0 gray) drop-shadow(0 0 1px gray)",

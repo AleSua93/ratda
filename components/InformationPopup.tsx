@@ -1,11 +1,10 @@
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
-import { useState } from "react";
-import ReactModal from "react-modal";
+import { useRef, useState } from "react";
 import info from "../public/assets/misc/info.jpg";
 
 export default function InformationPopup() {
-  const [isOpen, setIsOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [language, setLanguage] = useState<"es" | "en">("es");
 
   return (
@@ -13,7 +12,7 @@ export default function InformationPopup() {
       <button
         type="button"
         onClick={() => {
-          setIsOpen(true);
+          dialogRef.current?.showModal();
         }}
       >
         <Image
@@ -24,25 +23,18 @@ export default function InformationPopup() {
           className="hover:opacity-60"
         />
       </button>
-      <ReactModal
-        isOpen={isOpen}
-        style={{
-          content: {
-            width: "50%",
-            height: "fit-content",
-            margin: "auto",
-            borderRadius: "5px",
-            background: "white",
-          },
-          overlay: {
-            background: "rgba(0, 0, 0, 0.5)",
-            opacity: "1",
-            zIndex: 1000,
-          },
+      <dialog
+        ref={dialogRef}
+        aria-label="Info"
+        // Clicking the backdrop (outside the content box) closes the dialog
+        onClick={(ev) => {
+          if (ev.target === ev.currentTarget) {
+            dialogRef.current?.close();
+          }
         }}
-        contentLabel="Info Modal"
+        className="m-auto w-full max-w-[calc(100%-2rem)] rounded-[5px] border border-[#ccc] bg-white p-0 font-display backdrop:bg-black/50 md:w-1/2 md:max-w-none"
       >
-        <div className="flex flex-col gap-4 text-zinc-800">
+        <div className="flex flex-col gap-4 p-5 text-zinc-800">
           <div className="flex justify-between">
             <div className="flex flex-row gap-2">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -76,7 +68,7 @@ export default function InformationPopup() {
             <button
               type="button"
               onClick={() => {
-                setIsOpen(false);
+                dialogRef.current?.close();
               }}
             >
               <XMarkIcon className="h-8 hover:opacity-60" />
@@ -145,7 +137,7 @@ export default function InformationPopup() {
             </>
           )}
         </div>
-      </ReactModal>
+      </dialog>
     </>
   );
 }

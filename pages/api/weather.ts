@@ -65,7 +65,7 @@ export type ApiWeatherResult = Record<TrackId, ApiWeatherData>;
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<any>
+  res: NextApiResponse<ApiWeatherResult>
 ) {
   const appId = process.env.OPEN_WEATHER_API_KEY ?? "";
   const url = new URL("https://api.openweathermap.org/data/2.5/weather");

@@ -49,7 +49,7 @@ export default function Presion({
           <Image
             src={crackImage}
             alt={crackImage.src}
-            className="absolute z-[1] scale-[150%] top-[25%] left-[-20%]"
+            className="absolute z-1 scale-[150%] top-[25%] left-[-20%]"
           />
         )}
       </>

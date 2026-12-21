@@ -6,7 +6,6 @@ import viento_f1_v2 from "../../../public/assets/viento/viento_f1_v2.gif";
 import viento_f1_v3 from "../../../public/assets/viento/viento_f1_v3.gif";
 import viento_f2_v2 from "../../../public/assets/viento/viento_f2_v2.gif";
 import viento_f2_v3 from "../../../public/assets/viento/viento_f2_v3.gif";
-import viento_f2_v4 from "../../../public/assets/viento/viento_f2_v4.gif";
 import { ApiWeatherData } from "../../../pages/api/weather";
 import { useEffect, useState } from "react";
 
@@ -60,7 +59,7 @@ const jarheadImages = [
   {
     range: { min: 5, max: Infinity },
     // image: viento_f2_v4,
-    // className: "z-[2] top-[4%] left-[1%]",
+    // className: "z-2 top-[4%] left-[1%]",
     image: viento_f2_v2,
     className: "z-[-1] top-[7%]",
   },
@@ -74,7 +73,7 @@ export default function Viento({ windInfo }: { windInfo?: ApiWeatherData }) {
     (i) => i.range.min <= windValue && windValue < i.range.max
   );
 
-  let jarhead = jarheadImages.find(
+  const jarhead = jarheadImages.find(
     (i) => i.range.min <= windValue && windValue < i.range.max
   );
 
@@ -98,21 +97,23 @@ export default function Viento({ windInfo }: { windInfo?: ApiWeatherData }) {
   return (
     <>
       {/* Foquito */}
-      <Image
-        src={lightbulb?.image!}
-        alt={lightbulb?.image.src!}
-        className={`absolute z-[2] max-h-full transform -translate-x-1/2 -translate-y-1/2 ${lightbulb?.className}`}
-        style={{
-          filter:
-            "drop-shadow(2px 0 0 gray) drop-shadow(0 2px 0 gray) drop-shadow(0 0 1px gray)",
-        }}
-      />
+      {lightbulb && (
+        <Image
+          src={lightbulb.image}
+          alt={lightbulb.image.src}
+          className={`absolute z-2 max-h-full transform -translate-x-1/2 -translate-y-1/2 ${lightbulb.className}`}
+          style={{
+            filter:
+              "drop-shadow(2px 0 0 gray) drop-shadow(0 2px 0 gray) drop-shadow(0 0 1px gray)",
+          }}
+        />
+      )}
       {/* Arbol */}
       {branch?.image && (
         <Image
           src={branch.image}
           alt={branch.image.src}
-          className={`absolute z-[4] max-h-full ${branch.className}`}
+          className={`absolute z-4 max-h-full ${branch.className}`}
         />
       )}
 

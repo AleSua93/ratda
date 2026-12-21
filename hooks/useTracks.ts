@@ -18,7 +18,7 @@ export type AudioTrack = {
 export function useTracks(audioContext: AudioContext | null) {
   const [tracks, setTracks] = useState<AudioTrack[]>([]);
   const stems = useRef<Map<string, AudioStem>>(new Map<string, AudioStem>());
-  const analyser = useRef<AnalyserNode>();
+  const analyser = useRef<AnalyserNode | undefined>(undefined);
   const { weatherData } = useWeather();
   const [isLoading, setIsLoading] = useState(true);
   const { data: audioFilesDownloadUrl } = useQuery<AudioFilesDownloadUrl>({
