@@ -8,22 +8,15 @@ interface Props {
   data: ApiWeatherData;
 }
 
-function getWeatherIcon(parameter: WeatherParameter) {
-  switch (parameter) {
-    case "wind-speed":
-      return WindSpeedIcon;
-    case "humidity":
-      return HumidityIcon;
-    case "pressure":
-      return PressureIcon;
-    case "temperature":
-    default:
-      return TemperatureIcon;
-  }
-}
+const weatherIcons = {
+  "wind-speed": WindSpeedIcon,
+  humidity: HumidityIcon,
+  pressure: PressureIcon,
+  temperature: TemperatureIcon,
+} satisfies Record<WeatherParameter, unknown>;
 
 export default function WeatherInfo({ data }: Props) {
-  const Icon = getWeatherIcon(data.parameter);
+  const Icon = weatherIcons[data.parameter];
 
   return (
     <div className="flex flex-row text-zinc-600 font-bold text-2xl justify-center items-center">
