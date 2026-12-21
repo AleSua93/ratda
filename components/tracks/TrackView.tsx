@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import { useDebugMode } from "../../context/debug-context";
-import { AudioTrack } from "../../hooks/useTracks";
-import { ApiWeatherResult } from "../../pages/api/weather";
+import { stemIdsOf } from "../../audio/stems";
+import type { StemOverrides } from "../../hooks/usePlayback";
+import { tracks, type TrackId, type WeatherReading } from "../../piece/definition";
 import WeatherInfo from "../WeatherInfo";
 import { clsx } from "clsx";
 import Image from "next/image";
@@ -9,15 +10,17 @@ import arrow_down from "../../public/assets/misc/arrow down.jpg";
 import arrow_up from "../../public/assets/misc/arrow up.jpg";
 
 interface Props {
-  tracks: AudioTrack[];
-  setActiveStem: (trackId: string, stemId: string) => void;
-  weatherData?: ApiWeatherResult;
+  reading?: WeatherReading;
+  weatherStems?: Record<TrackId, string>;
+  overrides: StemOverrides;
+  overrideStem: (trackId: TrackId, stemId: string | null) => void;
 }
 
 export default function TrackView({
-  tracks,
-  setActiveStem,
-  weatherData,
+  reading,
+  weatherStems,
+  overrides,
+  overrideStem,
 }: Props) {
   const { isDebugMode } = useDebugMode();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -60,18 +63,21 @@ export default function TrackView({
                   <div className="m-1 text-zinc-400">{track.name}</div>
                   <select
                     className="p-4 rounded-xs hover:cursor-pointer"
-                    value={track.stemRefs.find((s) => s.active)?.stemId}
+                    value={overrides[track.id] ?? ""}
                     onChange={(ev) => {
-                      setActiveStem(track.id, ev.target.value);
+                      overrideStem(track.id, ev.target.value || null);
                     }}
                   >
-                    {track.stemRefs.map((stemRef) => (
+                    <option value="">
+                      Follow weather ({weatherStems?.[track.id] ?? "…"})
+                    </option>
+                    {stemIdsOf(track.id).map((stemId) => (
                       <option
                         className="hover:cursor-pointer"
-                        value={stemRef.stemId}
-                        key={stemRef.stemId}
+                        value={stemId}
+                        key={stemId}
                       >
-                        {stemRef.stemId}
+                        {stemId}
                       </option>
                     ))}
                   </select>
@@ -83,21 +89,13 @@ export default function TrackView({
             <>
               {tracks.map((track) => (
                 <Fragment key={track.id}>
-                  {weatherData && <WeatherInfo data={weatherData[track.id]} />}
-                  {/* <span className="text-center text-zinc-400">
-                    {track.name}
-                  </span> */}
-                  {/* {track.stemRefs.map(
-                    (stemRef) =>
-                      stemRef.active && (
-                        <span
-                          key={stemRef.stemId}
-                          className="text-right text-zinc-600"
-                        >
-                          {stemRef.stemId}
-                        </span>
-                      )
-                  )} */}
+                  {reading && (
+                    <WeatherInfo
+                      parameter={track.parameter}
+                      value={reading[track.parameter]}
+                      unit={track.unit}
+                    />
+                  )}
                 </Fragment>
               ))}
             </>

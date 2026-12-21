@@ -1,115 +1,65 @@
-import { useCallback, useEffect, useState } from "react";
-import { ApiWeatherResult } from "../pages/api/weather";
-import useAudioContext from "./useAudioContext";
-import { useTracks } from "./useTracks";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  getAudioEngine,
+  getEngineSnapshot,
+  getServerEngineSnapshot,
+  subscribeToEngine,
+} from "../audio/engine";
+import type { TrackId } from "../piece/definition";
+import { selectStems } from "../piece/select";
+import useWeather from "./useWeather";
+
+/** Stems picked by hand in debug mode. They win over the weather until reset. */
+export type StemOverrides = Partial<Record<TrackId, string>>;
 
 export default function usePlayback() {
-  const audioContext = useAudioContext();
-  const {
-    tracks,
-    stems,
-    setTracks,
-    isLoading: isLoadingFiles,
-    weatherData,
-    analyser,
-  } = useTracks(audioContext);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  const pauseAllStems = useCallback(() => {
-    for (const track of tracks) {
-      for (const stemRef of track.stemRefs) {
-        const stem = stems.get(stemRef.stemId);
-        if (!stem) {
-          throw new Error(`Stem ${stemRef.stemId} not found`);
-        }
-        stem.pause();
-      }
-    }
-  }, [tracks, stems]);
-
-  const setActiveStem = useCallback(
-    (trackId: string, stemId: string) => {
-      setTracks((curr) => {
-        return curr.map((t) => {
-          if (t.id === trackId) {
-            t.stemRefs.forEach((s) => {
-              s.active = s.stemId === stemId;
-            });
-          }
-
-          return t;
-        });
-      });
-    },
-    [setTracks]
+  const { reading } = useWeather();
+  const [overrides, setOverrides] = useState<StemOverrides>({});
+  const engine = useSyncExternalStore(
+    subscribeToEngine,
+    getEngineSnapshot,
+    getServerEngineSnapshot
   );
 
-  const setActiveStems = useCallback(
-    (weatherData: ApiWeatherResult) => {
-      setTracks((curr) => {
-        return curr.map((t) => {
-          return {
-            ...t,
-            stemRefs: t.stemRefs.map((ref) => {
-              return {
-                ...ref,
-                active: weatherData[t.id].stemId === ref.stemId,
-              };
-            }),
-          };
-        });
-      });
-    },
-    [setTracks]
+  const weatherStems = useMemo(
+    () => (reading ? selectStems(reading) : undefined),
+    [reading]
   );
 
+  const activeStems = useMemo(
+    () => (weatherStems ? { ...weatherStems, ...overrides } : undefined),
+    [weatherStems, overrides]
+  );
+
+  // Keep the engine's stems in line with the weather (and any overrides)
   useEffect(() => {
-    if (!weatherData) {
-      return;
+    if (activeStems) {
+      getAudioEngine().setStems(activeStems);
     }
+  }, [activeStems]);
 
-    setActiveStems(weatherData);
-  }, [weatherData, setActiveStems]);
-
-  const playActiveStems = useCallback(() => {
-    for (const track of tracks) {
-      for (const stemRef of track.stemRefs) {
-        const stem = stems.get(stemRef.stemId);
-        if (!stem) {
-          throw new Error(`Stem ${stemRef.stemId} not found`);
-        }
-
-        stemRef.active ? stem.play() : stem.pause();
+  /** Pass `null` to make the track follow the weather again. */
+  const overrideStem = (trackId: TrackId, stemId: string | null) => {
+    setOverrides((current) => {
+      const next = { ...current };
+      if (stemId === null) {
+        delete next[trackId];
+      } else {
+        next[trackId] = stemId;
       }
-    }
-  }, [tracks, stems]);
-
-  const handlePlay = () => {
-    if (audioContext?.state === "suspended") {
-      audioContext.resume();
-    }
-
-    playActiveStems();
-    setIsPlaying(true);
-  };
-
-  const handlePause = () => {
-    if (audioContext?.state === "suspended") {
-      audioContext.resume();
-    }
-
-    pauseAllStems();
-    setIsPlaying(false);
+      return next;
+    });
   };
 
   return {
-    tracks,
-    setActiveStem,
-    handlePlay,
-    handlePause,
-    isLoadingFiles,
-    weatherData,
-    analyser,
-    isPlaying,
+    reading,
+    weatherStems,
+    activeStems,
+    overrides,
+    overrideStem,
+    play: () => getAudioEngine().play(),
+    stop: () => getAudioEngine().stop(),
+    isLoading: engine.status !== "ready",
+    isPlaying: engine.isPlaying,
   };
 }

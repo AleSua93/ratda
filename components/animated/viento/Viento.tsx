@@ -1,106 +1,41 @@
 import Image from "next/image";
-import humedad_f1_v2 from "../../../public/assets/humedad/humedad_f1_v2_loopable.gif";
-import humedad_f1_v1 from "../../../public/assets/humedad/humedad_f1_v1.png";
-import viento_f1_v1 from "../../../public/assets/viento/viento_f1_v1.png";
-import viento_f1_v2 from "../../../public/assets/viento/viento_f1_v2.gif";
-import viento_f1_v3 from "../../../public/assets/viento/viento_f1_v3.gif";
-import viento_f2_v2 from "../../../public/assets/viento/viento_f2_v2.gif";
-import viento_f2_v3 from "../../../public/assets/viento/viento_f2_v3.gif";
-import { ApiWeatherData } from "../../../pages/api/weather";
 import { useEffect, useState } from "react";
+import type { WeatherReading } from "../../../piece/definition";
+import { images } from "../../../piece/images";
+import { selectVisualState } from "../../../piece/select";
 
-const lightbulbImages = [
-  {
-    range: { min: -Infinity, max: 4.8 },
-    image: humedad_f1_v1,
-    className: "left-[65%] top-[53%] scale-[150%]",
-  },
-  {
-    range: { min: 4.8, max: Infinity },
-    image: humedad_f1_v2,
-    className: "left-[45%] top-[44%]",
-  },
-];
+/** The passing creature shows for a moment, then hides until the next pass. */
+const CREATURE_PASS_IMAGE = "viento_f2_v2";
+const CREATURE_SHOWN_MS = 1000;
+const CREATURE_HIDDEN_MS = 9000;
 
-const branchImages = [
-  {
-    range: { min: -Infinity, max: 2 },
-    image: viento_f1_v1,
-    className: "top-[-4%] left-[1%]",
-  },
-  {
-    range: { min: 2, max: 4 },
-    image: viento_f1_v2,
-    className: "scale-[45%] top-[1%] left-[5%]",
-  },
-  {
-    range: { min: 4, max: Infinity },
-    image: viento_f1_v3,
-    className: "scale-[45%] top-[0%] left-[14%]",
-  },
-];
+export default function Viento({ reading }: { reading: WeatherReading }) {
+  const lightbulb = selectVisualState("lightbulb", reading);
+  const tree = selectVisualState("tree", reading);
+  const creature = selectVisualState("creature", reading);
 
-const jarheadImages = [
-  {
-    range: { min: -Infinity, max: 2 },
-    image: null,
-  },
-  // todo iterate every 10 seconds or so
-  {
-    range: { min: 2, max: 3.5 },
-    image: viento_f2_v2,
-    className: "z-[-1] top-[7%]",
-  },
-  {
-    range: { min: 3.5, max: 5 },
-    image: viento_f2_v3,
-    className: "z-[-1] scale-[65%] left-[-7%] top-[9%]",
-  },
-  {
-    range: { min: 5, max: Infinity },
-    // image: viento_f2_v4,
-    // className: "z-2 top-[4%] left-[1%]",
-    image: viento_f2_v2,
-    className: "z-[-1] top-[7%]",
-  },
-];
+  const isPassing = creature.image === CREATURE_PASS_IMAGE;
+  const [isCreatureShown, setIsCreatureShown] = useState(true);
 
-export default function Viento({ windInfo }: { windInfo?: ApiWeatherData }) {
-  const windValue = windInfo?.value ?? 4;
-  const [shouldDisplayJarhead, setShouldDisplayJarhead] = useState(true);
-
-  const lightbulb = lightbulbImages.find(
-    (i) => i.range.min <= windValue && windValue < i.range.max
-  );
-
-  const jarhead = jarheadImages.find(
-    (i) => i.range.min <= windValue && windValue < i.range.max
-  );
-
-  const branch = branchImages.find(
-    (i) => i.range.min <= windValue && windValue < i.range.max
-  );
-
-  // Bit of a hacky way to make the cycle happen once every 5 seconds instead of looping constantly
+  // Cycle the passing creature: shown for 1 s, hidden for 9 s
   useEffect(() => {
-    if (jarhead?.image === viento_f2_v2 && shouldDisplayJarhead) {
-      setTimeout(() => {
-        setShouldDisplayJarhead(false);
-      }, 1000);
-
-      setTimeout(() => {
-        setShouldDisplayJarhead(true);
-      }, 10000);
+    if (!isPassing) {
+      return;
     }
-  }, [jarhead, shouldDisplayJarhead]);
+    const timeout = setTimeout(
+      () => setIsCreatureShown((shown) => !shown),
+      isCreatureShown ? CREATURE_SHOWN_MS : CREATURE_HIDDEN_MS
+    );
+    return () => clearTimeout(timeout);
+  }, [isPassing, isCreatureShown]);
 
   return (
     <>
       {/* Foquito */}
-      {lightbulb && (
+      {lightbulb.image && (
         <Image
-          src={lightbulb.image}
-          alt={lightbulb.image.src}
+          src={images[lightbulb.image]}
+          alt={lightbulb.image}
           className={`absolute z-2 max-h-full transform -translate-x-1/2 -translate-y-1/2 ${lightbulb.className}`}
           style={{
             filter:
@@ -109,20 +44,19 @@ export default function Viento({ windInfo }: { windInfo?: ApiWeatherData }) {
         />
       )}
       {/* Arbol */}
-      {branch?.image && (
+      {tree.image && (
         <Image
-          src={branch.image}
-          alt={branch.image.src}
-          className={`absolute z-4 max-h-full ${branch.className}`}
+          src={images[tree.image]}
+          alt={tree.image}
+          className={`absolute z-4 max-h-full ${tree.className}`}
         />
       )}
-
       {/* bichito que pasa */}
-      {jarhead?.image && shouldDisplayJarhead && (
+      {creature.image && (!isPassing || isCreatureShown) && (
         <Image
-          src={jarhead.image}
-          alt={jarhead.image.src}
-          className={`absolute max-h-full ${jarhead.className}`}
+          src={images[creature.image]}
+          alt={creature.image}
+          className={`absolute max-h-full ${creature.className}`}
         />
       )}
     </>

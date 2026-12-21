@@ -1,32 +1,34 @@
-import { AudioTrack } from "../hooks/useTracks";
+import { stemIdsOf } from "../audio/stems";
+import { tracks, type TrackId } from "../piece/definition";
 
 interface Props {
-  tracks: AudioTrack[];
+  activeStems?: Record<TrackId, string>;
 }
 
-export default function DebugTable({ tracks }: Props) {
+export default function DebugTable({ activeStems }: Props) {
   return (
-    <div className="overflow-scroll bg-zinc-700 bg-opacity-50">
+    <div className="overflow-scroll bg-zinc-700/50">
       <table className="text-left text-sm border-separate border-spacing-x-8">
         <thead>
           <tr>
-            <th>trackID</th>
+            <th>stem</th>
             <th>active</th>
           </tr>
         </thead>
         <tbody>
-          {tracks.map((t) => {
-            return t.stemRefs.map((s) => {
+          {tracks.map((track) =>
+            stemIdsOf(track.id).map((stemId) => {
+              const isActive = activeStems?.[track.id] === stemId;
               return (
-                <tr key={s.stemId}>
-                  <td>{s.stemId}</td>
-                  <td className={`${s.active && "text-green-500"}`}>
-                    {s.active ? "true" : "false"}
+                <tr key={`${track.id}/${stemId}`}>
+                  <td>{stemId}</td>
+                  <td className={isActive ? "text-green-500" : undefined}>
+                    {isActive ? "true" : "false"}
                   </td>
                 </tr>
               );
-            });
-          })}
+            })
+          )}
         </tbody>
       </table>
     </div>

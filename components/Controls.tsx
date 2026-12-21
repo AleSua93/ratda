@@ -1,17 +1,20 @@
-import { useState } from "react";
 import play from "../public/assets/misc/play.jpg";
 import stop from "../public/assets/misc/stop.jpg";
 import Image from "next/image";
 
 interface Props {
   onPlay: () => void;
-  onPause: () => void;
+  onStop: () => void;
+  isPlaying: boolean;
   isLoading?: boolean;
 }
 
-export default function Controls({ onPlay, onPause, isLoading }: Props) {
-  const [isPlaying, setIsPlaying] = useState(false);
-
+export default function Controls({
+  onPlay,
+  onStop,
+  isPlaying,
+  isLoading,
+}: Props) {
   if (isLoading) {
     return (
       <div className="text-zinc-800 text-2xl font-bold flex gap-2 items-baseline">
@@ -29,10 +32,7 @@ export default function Controls({ onPlay, onPause, isLoading }: Props) {
         type="button"
         className={`${isPlaying ? "opacity-20" : ""} text-black hover:pointer`}
         disabled={isPlaying}
-        onClick={() => {
-          setIsPlaying(true);
-          onPlay();
-        }}
+        onClick={onPlay}
       >
         <Image src={play} alt="play" width={64} height={64} />
       </button>
@@ -42,10 +42,7 @@ export default function Controls({ onPlay, onPause, isLoading }: Props) {
           !isPlaying ? "opacity-20" : ""
         } text-black rounded-md hover:pointer `}
         disabled={!isPlaying}
-        onClick={() => {
-          setIsPlaying(false);
-          onPause();
-        }}
+        onClick={onStop}
       >
         <Image src={stop} alt="stop" width={64} height={64} />
       </button>

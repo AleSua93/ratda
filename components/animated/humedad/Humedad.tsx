@@ -1,34 +1,18 @@
 import Image from "next/image";
-import humedad_f2_v2 from "../../../public/assets/humedad/humedad_f2_v2.png";
-import humedad_f2_v3 from "../../../public/assets/humedad/humedad_f2_v3.png";
-import humedad_f2_v4 from "../../../public/assets/humedad/humedad_f2_v4.png";
-import { ApiWeatherData } from "../../../pages/api/weather";
+import type { WeatherReading } from "../../../piece/definition";
+import { images } from "../../../piece/images";
+import { selectVisualState } from "../../../piece/select";
 
-const humidityStainImages = [
-  { range: { min: -Infinity, max: 50 }, image: null },
-  { range: { min: 50, max: 60 }, image: humedad_f2_v2 },
-  { range: { min: 60, max: 75 }, image: humedad_f2_v3 },
-  { range: { min: 75, max: Infinity }, image: humedad_f2_v4 },
-];
-
-export default function Humedad({
-  humidityInfo,
-}: {
-  humidityInfo?: ApiWeatherData;
-}) {
-  const humidityValue = humidityInfo?.value ?? 50;
-
-  const stainImage = humidityStainImages.find(
-    (i) => i.range.min <= humidityValue && humidityValue < i.range.max
-  )?.image;
+export default function Humedad({ reading }: { reading: WeatherReading }) {
+  const stain = selectVisualState("humidity-stain", reading);
 
   return (
     <>
       {/* Humedad */}
-      {stainImage && (
+      {stain.image && (
         <Image
-          src={stainImage}
-          alt={stainImage.src}
+          src={images[stain.image]}
+          alt={stain.image}
           className="absolute z-2 max-h-full top-[-8%] left-[2%]"
           style={{
             filter:

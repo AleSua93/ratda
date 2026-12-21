@@ -1,8 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getStemId } from "./utils";
+import { city, type WeatherReading } from "../../piece/definition";
 
 // See https://openweathermap.org/current
-type WeatherResult = {
+type OpenWeatherResult = {
   coord: {
     lon: number;
     lat: number;
@@ -46,74 +46,24 @@ type WeatherResult = {
   cod: number;
 };
 
-export type TrackId = "melodia" | "contramelodia" | "sosten" | "bajo";
-
-export type WeatherParameter =
-  | "wind-speed"
-  | "temperature"
-  | "humidity"
-  | "pressure";
-
-export type ApiWeatherData = {
-  value: number;
-  unit: string;
-  stemId: string;
-  parameter: WeatherParameter;
-};
-
-export type ApiWeatherResult = Record<TrackId, ApiWeatherData>;
-
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<ApiWeatherResult>
+  res: NextApiResponse<WeatherReading>
 ) {
   const appId = process.env.OPEN_WEATHER_API_KEY ?? "";
   const url = new URL("https://api.openweathermap.org/data/2.5/weather");
-
-  // for Buenos Aires
-  url.searchParams.set("lat", "-34.6075682");
-  url.searchParams.set("lon", "-58.4370894");
+  url.searchParams.set("lat", String(city.lat));
+  url.searchParams.set("lon", String(city.lon));
   url.searchParams.set("appid", appId);
   url.searchParams.set("units", "metric");
 
-  const data = await fetch(url);
-  const weatherData = (await data.json()) as WeatherResult;
+  const response = await fetch(url);
+  const data = (await response.json()) as OpenWeatherResult;
 
-  console.log(weatherDataToApi(weatherData));
-
-  res.status(200).json(weatherDataToApi(weatherData));
+  res.status(200).json({
+    pressure: data.main.pressure,
+    "wind-speed": data.wind.speed,
+    humidity: data.main.humidity,
+    temperature: data.main.temp,
+  });
 }
-
-const weatherDataToApi = (data: WeatherResult): ApiWeatherResult => {
-  const temperature = data.main.temp;
-  const windSpeed = data.wind.speed;
-  const pressure = data.main.pressure;
-  const humidity = data.main.humidity;
-
-  return {
-    melodia: {
-      value: pressure,
-      unit: "hPa",
-      parameter: "pressure",
-      stemId: getStemId("pressure", pressure),
-    },
-    contramelodia: {
-      value: windSpeed,
-      unit: "m/s",
-      parameter: "wind-speed",
-      stemId: getStemId("wind-speed", windSpeed),
-    },
-    bajo: {
-      value: temperature,
-      unit: "°C",
-      parameter: "temperature",
-      stemId: getStemId("temperature", temperature),
-    },
-    sosten: {
-      value: humidity,
-      unit: "%",
-      parameter: "humidity",
-      stemId: getStemId("humidity", humidity),
-    },
-  };
-};
