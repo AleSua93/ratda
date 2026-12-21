@@ -1,12 +1,10 @@
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
-import AudioVisualizer from "../components/AudioVisualizer";
 import Controls from "../components/Controls";
 import DebugTable from "../components/DebugTable";
 import AnimationDisplay from "../components/animated/AnimationDisplay";
 import InformationPopup from "../components/InformationPopup";
-import Spinner from "../components/Spinner";
 import TrackView from "../components/tracks/TrackView";
 import { useDebugMode } from "../context/debug-context";
 import usePlayback from "../hooks/usePlayback";
@@ -16,13 +14,14 @@ import titulo from "../public/assets/misc/titulo.png";
 const Home: NextPage = () => {
   const { isDebugMode, setIsDebugMode } = useDebugMode();
   const {
-    tracks,
-    setActiveStem,
-    handlePlay,
-    handlePause,
-    isLoadingFiles,
-    weatherData,
-    analyser,
+    reading,
+    weatherStems,
+    activeStems,
+    overrides,
+    overrideStem,
+    play,
+    stop,
+    isLoading,
     isPlaying,
   } = usePlayback();
   const router = useRouter();
@@ -48,22 +47,23 @@ const Home: NextPage = () => {
             className="self-center"
           />
         </div>
-        {isDebugMode && <DebugTable tracks={tracks} />}
-        {/* {analyser && <AudioVisualizer analyser={analyser} play={isPlaying} />} */}
+        {isDebugMode && <DebugTable activeStems={activeStems} />}
         <div className="flex h-full justify-center">
-          <AnimationDisplay weatherData={weatherData} />
+          <AnimationDisplay reading={reading} />
         </div>
       </div>
       <div className="flex items-center flex-col p-2 border-t border-t-gray-900 gap-4 justify-center z-10">
         <Controls
-          onPause={handlePause}
-          onPlay={handlePlay}
-          isLoading={isLoadingFiles}
+          onPlay={play}
+          onStop={stop}
+          isPlaying={isPlaying}
+          isLoading={isLoading}
         />
         <TrackView
-          tracks={tracks}
-          setActiveStem={setActiveStem}
-          weatherData={weatherData}
+          reading={reading}
+          weatherStems={weatherStems}
+          overrides={overrides}
+          overrideStem={overrideStem}
         />
       </div>
     </div>

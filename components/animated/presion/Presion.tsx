@@ -1,67 +1,31 @@
 import Image from "next/image";
-import presión_f1_v1 from "../../../public/assets/presion/presión_f1_v1.png";
-import presión_f1_v2 from "../../../public/assets/presion/presión_f1_v2.png";
-import presión_f2_v4 from "../../../public/assets/presion/presion_f2_v4.png";
-import presión_f2_v1 from "../../../public/assets/presion/presión_f2_v1.png";
-import presión_f2_v2 from "../../../public/assets/presion/presión_f2_v2.png";
-import presión_f2_v3 from "../../../public/assets/presion/presión_f2_v3.png";
-import { ApiWeatherData } from "../../../pages/api/weather";
+import type { WeatherReading } from "../../../piece/definition";
+import { images } from "../../../piece/images";
+import { selectVisualState } from "../../../piece/select";
 
-const pressureCrackImages = [
-  { range: { min: -Infinity, max: 1020 }, image: null },
-  { range: { min: 1020, max: 1025 }, image: presión_f1_v2 },
-  { range: { min: 1025, max: Infinity }, image: presión_f1_v1 },
-];
-
-const pressureBackgroundImages = [
-  { range: { min: -Infinity, max: 1009 }, image: presión_f2_v4 },
-  { range: { min: 1009, max: 1020 }, image: presión_f2_v3 },
-  { range: { min: 1020, max: 1025 }, image: presión_f2_v2 },
-  { range: { min: 1025, max: Infinity }, image: presión_f2_v1 },
-];
-
-export default function Presion({
-  pressureInfo,
-}: {
-  pressureInfo?: ApiWeatherData;
-}) {
-  const pressureValue = pressureInfo?.value ?? 1019;
-
-  const backgroundImage = pressureBackgroundImages.find(
-    (i) => i.range.min <= pressureValue && pressureValue < i.range.max
-  )?.image;
-
-  const crackImage = pressureCrackImages.find(
-    (i) => i.range.min <= pressureValue && pressureValue < i.range.max
-  )?.image;
-
-  if (!backgroundImage) {
-    throw new Error(
-      `No suitable background image found for ${pressureInfo?.value} ${pressureInfo?.unit}`
-    );
-  }
+export default function Presion({ reading }: { reading: WeatherReading }) {
+  const background = selectVisualState("pressure-background", reading);
+  const cracks = selectVisualState("pressure-cracks", reading);
 
   return (
     <>
       {/* Grietas */}
-      <>
-        {crackImage && (
-          <Image
-            src={crackImage}
-            alt={crackImage.src}
-            className="absolute z-1 scale-[150%] top-[25%] left-[-20%]"
-          />
-        )}
-      </>
-      {/* Fondo */}
-      <>
+      {cracks.image && (
         <Image
-          src={backgroundImage}
-          alt={backgroundImage.src}
+          src={images[cracks.image]}
+          alt={cracks.image}
+          className="absolute z-1 scale-[150%] top-[25%] left-[-20%]"
+        />
+      )}
+      {/* Fondo */}
+      {background.image && (
+        <Image
+          src={images[background.image]}
+          alt={background.image}
           width={1200}
           height={900}
         />
-      </>
+      )}
     </>
   );
 }
