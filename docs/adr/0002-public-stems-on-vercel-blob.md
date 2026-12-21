@@ -1,0 +1,3 @@
+# Stems are public files on Vercel Blob
+
+The stems used to sit in a private S3 bucket, and every visitor got one zip through a presigned URL. That URL changed on every request, so browsers could never cache it, and the privacy was only nominal because the URL was handed to every visitor anyway. Stems are now individual public files on Vercel Blob with content-hashed names, cached as immutable. Each one is fetched only when it's needed. Vercel Blob was chosen over a public S3 bucket with CloudFront to keep the whole site on one platform. It was chosen over the repo's `public/` folder so that new stems don't permanently grow the git history.
